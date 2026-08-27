@@ -258,10 +258,10 @@
   const currentCounter = $('#deckCurrent');
   const deckContainer = $('#studentDeck');
   const infoPanels = {
-    1: $('#panel-performance'),
-    2: $('#panel-real-world'),
-    3: $('#panel-performance'),
-    4: $('#panel-career')
+    1: $('#panel-real-world'),
+    2: $('#panel-performance'),
+    3: $('#panel-career'),
+    4: $('#panel-real-world')
   };
 
   let activeIndex = 0; // 0 represents Card 1
