@@ -64,8 +64,8 @@
   if (heroBg && !prefersReducedMotion()) {
     let mouseX = 0, mouseY = 0;
     let curX   = 0, curY   = 0;
-    let isHovering = false;
-    let raf;
+    let targetScrollY = 0;
+    let curScrollY    = 0;
 
     // Mouse parallax (desktop only)
     const isPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -73,37 +73,40 @@
     if (isPointer) {
       heroWrap.addEventListener('mousemove', (e) => {
         const rect = heroWrap.getBoundingClientRect();
-        mouseX = ((e.clientX - rect.left) / rect.width  - 0.5) * 22;
-        mouseY = ((e.clientY - rect.top ) / rect.height - 0.5) * 14;
-        isHovering = true;
+        mouseX = ((e.clientX - rect.left) / rect.width  - 0.5) * 35; // Sensitivity
+        mouseY = ((e.clientY - rect.top ) / rect.height - 0.5) * 22;
       }, { passive: true });
 
       heroWrap.addEventListener('mouseleave', () => {
-        mouseX = 0; mouseY = 0;
-        isHovering = false;
+        mouseX = 0;
+        mouseY = 0;
       });
-
-      function animateMouse() {
-        curX += (mouseX - curX) * 0.06;
-        curY += (mouseY - curY) * 0.06;
-        heroBg.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(1.12)`;
-        raf = requestAnimationFrame(animateMouse);
-      }
-      animateMouse();
     }
 
-    // Scroll parallax
-    let lastScroll = 0;
+    // Scroll tracking
     window.addEventListener('scroll', () => {
-      const scrolled = window.scrollY;
-      if (scrolled < window.innerHeight) {
-        const yShift = -(scrolled * 0.25);
-        if (!isHovering) {
-          heroBg.style.transform = `translate3d(0, ${yShift}px, 0) scale(1.12)`;
-        }
-      }
-      lastScroll = scrolled;
+      targetScrollY = window.scrollY;
     }, { passive: true });
+
+    function updateParallax() {
+      // Smoothly interpolate mouse target
+      curX += (mouseX - curX) * 0.08;
+      curY += (mouseY - curY) * 0.08;
+
+      // Smoothly interpolate scroll target
+      curScrollY += (targetScrollY - curScrollY) * 0.12;
+
+      // Positive multiplier (0.4) shifts background down relative to container as we scroll down.
+      // This means the background scrolls up slower than the text, creating a strong parallax depth.
+      const yScrollShift = curScrollY * 0.45;
+
+      if (curScrollY < window.innerHeight + 150) {
+        heroBg.style.transform = `translate3d(${curX}px, ${curY + yScrollShift}px, 0) scale(1.15)`;
+      }
+
+      requestAnimationFrame(updateParallax);
+    }
+    updateParallax();
   }
 
   /* ── Scroll Reveal (IntersectionObserver) ──────────────── */
