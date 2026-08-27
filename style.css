@@ -350,7 +350,7 @@ h1, h2, h3, h4 {
   margin-top: 2rem; /* Add spacing below the fixed navbar */
   opacity: 0;
   transform: translateY(28px);
-  animation: heroFadeUp 1.1s var(--ease-fast) forwards 0.4s;
+  animation: heroFadeUp 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.6s;
 }
 
 @keyframes heroFadeUp {
@@ -1208,12 +1208,8 @@ h1, h2, h3, h4 {
 .cta-bg-art {
   position: absolute;
   inset: 0;
-  background-image: url('assets/parallax.png');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.06;
-  filter: blur(2px);
   pointer-events: none;
+  z-index: 1;
 }
 
 .cta-glow-left,
@@ -1234,21 +1230,37 @@ h1, h2, h3, h4 {
   padding: 0 2rem;
 }
 
+.cta-inner.reveal {
+  transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .cta-headline {
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 6vw, 5rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
-  color: var(--text);
+  color: #ffffff; /* Make text white for readability */
   margin-bottom: 1.5rem;
+}
+
+.cta-headline .accent-italic {
+  color: var(--purple-light); /* Make the accent word pop on the dark background */
+}
+
+#cta .section-eyebrow {
+  color: var(--purple-light);
+}
+
+#cta .section-eyebrow::before {
+  background: var(--purple-light);
 }
 
 .cta-sub {
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.7;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.7); /* Light gray for readability */
   max-width: 480px;
   margin: 0 auto 2.5rem;
 }
