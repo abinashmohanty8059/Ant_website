@@ -1207,9 +1207,10 @@ h1, h2, h3, h4 {
 
 .cta-bg-art {
   position: absolute;
-  inset: 0;
+  inset: -120px; /* Bleed space for parallax translation */
   pointer-events: none;
   z-index: 1;
+  will-change: transform;
 }
 
 .cta-glow-left,

@@ -88,6 +88,9 @@
       targetScrollY = window.scrollY;
     }, { passive: true });
 
+    const ctaBg   = $('#ctaBg');
+    const ctaWrap = $('#cta');
+
     function updateParallax() {
       // Smoothly interpolate mouse target
       curX += (mouseX - curX) * 0.08;
@@ -102,6 +105,17 @@
 
       if (curScrollY < window.innerHeight + 150) {
         heroBg.style.transform = `translate3d(${curX}px, ${curY + yScrollShift}px, 0) scale(1.15)`;
+      }
+
+      // Parallax for CTA background video
+      if (ctaBg && ctaWrap) {
+        const rect = ctaWrap.getBoundingClientRect();
+        // Run only when the section is visible in the viewport
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const diff = (window.innerHeight / 2) - (rect.top + rect.height / 2);
+          const ctaShift = diff * 0.18; // Adjust parallax intensity
+          ctaBg.style.transform = `translate3d(0, ${ctaShift}px, 0) scale(1.15)`;
+        }
       }
 
       requestAnimationFrame(updateParallax);
