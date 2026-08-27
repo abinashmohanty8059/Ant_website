@@ -252,37 +252,184 @@
     wrap.addEventListener('mouseleave', () => { marquee.style.animationPlayState = 'running'; });
   }
 
-  /* ── Floating badge parallax on mouse ──────────────────── */
-  const floatBadge = $('.float-badge');
-  const dashWrap   = $('.students-dash');
+  /* ── Redesigned Student Stacked Card Deck ────────────────── */
+  const cards = $$('#studentDeck .deck-card');
+  const dots = $$('#deckDots .deck-dot');
+  const currentCounter = $('#deckCurrent');
+  const deckContainer = $('#studentDeck');
+  const infoPanels = {
+    1: $('#panel-performance'),
+    2: $('#panel-real-world'),
+    3: $('#panel-performance'),
+    4: $('#panel-career')
+  };
 
-  if (floatBadge && dashWrap && !prefersReducedMotion() &&
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    dashWrap.addEventListener('mousemove', (e) => {
-      const rect = dashWrap.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 10;
-      const y = ((e.clientY - rect.top ) / rect.height - 0.5) * 8;
-      floatBadge.style.transform = `translate(${x}px, ${y}px)`;
-      floatBadge.style.transition = 'transform 0.2s ease';
+  let activeIndex = 0; // 0 represents Card 1
+  let deckTimer = null;
+  const ROTATION_INTERVAL = 3000;
+
+  // Initialize stack positions
+  function updateDeckState() {
+    cards.forEach((card, idx) => {
+      // Calculate relative position in the stack starting from activeIndex
+      const pos = (idx - activeIndex + cards.length) % cards.length;
+      
+      // Remove all stack position classes
+      card.classList.remove('pos-1', 'pos-2', 'pos-3', 'pos-4', 'active');
+      
+      // Assign stack position class based on index offset
+      if (pos === 0) {
+        card.classList.add('pos-1', 'active');
+        // Animate skill bars if it is card 1
+        const fills = card.querySelectorAll('.skill-bar-fill');
+        fills.forEach(fill => {
+          const w = fill.dataset.width;
+          if (w) fill.style.width = w + '%';
+        });
+      } else if (pos === 1) {
+        card.classList.add('pos-2');
+      } else if (pos === 2) {
+        card.classList.add('pos-3');
+      } else {
+        card.classList.add('pos-4');
+      }
     });
-    dashWrap.addEventListener('mouseleave', () => {
-      floatBadge.style.transform = '';
-      floatBadge.style.transition = 'transform 0.5s ease';
+
+    // Update pagination dots
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === activeIndex);
+    });
+
+    // Update page counter
+    if (currentCounter) {
+      currentCounter.textContent = '0' + (activeIndex + 1);
+    }
+
+    // Highlight corresponding info panel on the right
+    Object.values(infoPanels).forEach(panel => {
+      if (panel) panel.classList.remove('highlighted');
+    });
+
+    const activePanel = infoPanels[activeIndex + 1];
+    if (activePanel) {
+      activePanel.classList.add('highlighted');
+    }
+  }
+
+  function startDeckRotation() {
+    if (deckTimer) clearInterval(deckTimer);
+    deckTimer = setInterval(() => {
+      activeIndex = (activeIndex + 1) % cards.length;
+      updateDeckState();
+    }, ROTATION_INTERVAL);
+  }
+
+  function stopDeckRotation() {
+    if (deckTimer) clearInterval(deckTimer);
+  }
+
+  // Bind hover states to pause rotation
+  if (deckContainer) {
+    deckContainer.addEventListener('mouseenter', stopDeckRotation);
+    deckContainer.addEventListener('mouseleave', startDeckRotation);
+
+    // Bind pagination dot click events
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        activeIndex = idx;
+        updateDeckState();
+      });
+    });
+
+    // Run initial setup
+    updateDeckState();
+    startDeckRotation();
+  }
+  /* ── Mini Chat Widget ────────────────────────────────────── */
+  const chatTrigger  = $('#chatTrigger');
+  const chatWindow   = $('#chatWindow');
+  const chatCloseBtn = $('#chatCloseBtn');
+  const chatInput    = $('#chatInput');
+  const chatSendBtn  = $('#chatSendBtn');
+  const chatMessages = $('#chatMessages');
+  const chatWelcome  = $('#chatWelcome');
+  let chatLottieAnim = null;
+
+  // Initialize Lottie Animation
+  if (chatTrigger && typeof lottie !== 'undefined') {
+    chatLottieAnim = lottie.loadAnimation({
+      container: $('#chatLottie'),
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: 'assets/Confused_student.json'
     });
   }
 
-  /* ── CTA button pulse ────────────────────────────────────── */
-  const ctaBtn = $('#cta-main-btn');
-  if (ctaBtn) {
-    setInterval(() => {
-      ctaBtn.animate([
-        { boxShadow: '0 0 0 0 rgba(124, 58, 237, 0.4)' },
-        { boxShadow: '0 0 0 12px rgba(124, 58, 237, 0)' }
-      ], { duration: 1800, easing: 'ease-out' });
-    }, 3000);
+  function openChat() {
+    chatWindow.classList.add('open');
+    chatWindow.setAttribute('aria-hidden', 'false');
+    chatTrigger.classList.add('hidden');
+    // Focus input
+    setTimeout(() => chatInput.focus(), 300);
+  }
+
+  function closeChat() {
+    chatWindow.classList.remove('open');
+    chatWindow.setAttribute('aria-hidden', 'true');
+    chatTrigger.classList.remove('hidden');
+  }
+
+  if (chatTrigger) chatTrigger.addEventListener('click', openChat);
+  if (chatCloseBtn) chatCloseBtn.addEventListener('click', closeChat);
+
+  // Send message simulation
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    // Hide welcome state if visible
+    if (chatWelcome) chatWelcome.style.display = 'none';
+
+    // Add user bubble
+    appendMessage(text, 'user');
+    chatInput.value = '';
+
+    // Scroll to bottom
+    const body = chatMessages.parentElement;
+    body.scrollTop = body.scrollHeight;
+
+    // Simulate Bot response
+    setTimeout(() => {
+      let botText = "Thank you for asking! I'm the AntBox AI Assistant. I can help you learn more about our Sprints, AI Readiness score, or connecting with Tribes. Feel free to explore our Platform or Solutions sections!";
+      if (text.toLowerCase().includes('sprint')) {
+        botText = "AntBox Sprints are intensive, guided skill programs designed by top experts. They focus on real-world briefs from top enterprises to prepare you for actual work environments.";
+      } else if (text.toLowerCase().includes('score') || text.toLowerCase().includes('ready')) {
+        botText = "Your AI Readiness Score is calculated by evaluating your active participation, problem-solving speed, and output quality across multiple Sprints. Employers trust this score over generic resumes!";
+      } else if (text.toLowerCase().includes('tribe') || text.toLowerCase().includes('corporate')) {
+        botText = "Tribes are vetted, pre-validated talent groups that match specific corporate needs. Companies can query our Tribe Analytics Engine to find candidate readiness profiles instantly.";
+      }
+      appendMessage(botText, 'bot');
+      body.scrollTop = body.scrollHeight;
+    }, 1000);
+  }
+
+  function appendMessage(content, sender) {
+    const bubble = document.createElement('div');
+    bubble.classList.add('chat-bubble', sender);
+    bubble.textContent = content;
+    chatMessages.appendChild(bubble);
+  }
+
+  if (chatSendBtn) chatSendBtn.addEventListener('click', sendMessage);
+  if (chatInput) {
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
   }
 
   /* ── Init complete ───────────────────────────────────────── */
   console.log('%c🐜 AntBox loaded', 'color:#7c3aed;font-weight:bold;font-size:14px;');
 
 })();
+
